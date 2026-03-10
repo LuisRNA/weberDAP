@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demostración de la ley de Weber</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6f8;
+      color: #222;
+      text-align: center;
+    }
+
+    #app {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 40px 16px;
+    }
+
+    h1, h2, h3 {
+      margin-bottom: 10px;
+    }
+
+    p {
+      line-height: 1.55;
+      max-width: 850px;
+      margin: 10px auto;
+    }
+
+    button {
+      padding: 12px 22px;
+      font-size: 16px;
+      margin: 8px;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      background: #2f6fed;
+      color: white;
+    }
+
+    button:hover {
+      background: #1f56c2;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    #experiment-area {
+      margin-top: 26px;
+      position: relative;
+      width: 100%;
+      height: 520px;
+      border: 1px solid #d9dee5;
+      border-radius: 14px;
+      background: white;
+      overflow: hidden;
+    }
+
+    .fixation {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 42px;
+      font-weight: bold;
+    }
+
+    .line {
+      position: absolute;
+      height: 6px;
+      background: #111;
+      top: 40%;
+      transform: translateY(-50%);
+      border-radius: 3px;
+    }
+
+    .label {
+      position: absolute;
+      top: 49%;
+      transform: translateX(-50%);
+      font-size: 16px;
+      color: #555;
+    }
+
+    .response-btn {
+      position: absolute;
+      top: 62%;
+      transform: translateX(-50%);
+      min-width: 160px;
+      max-width: 190px;
+      padding: 14px 16px;
+      line-height: 1.25;
+      font-size: 16px;
+      border-radius: 12px;
+      background: #2f6fed;
+      color: white;
+      border: none;
+    }
+
+    .response-btn:hover {
+      background: #1f56c2;
+    }
+
+    .response-btn small {
+      display: block;
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    #status {
+      margin-top: 16px;
+      font-size: 18px;
+      min-height: 28px;
+    }
+
+    #instructions {
+      background: white;
+      border: 1px solid #d9dee5;
+      border-radius: 14px;
+      padding: 24px;
+      margin-top: 20px;
+    }
+
+    #results {
+      background: white;
+      border: 1px solid #d9dee5;
+      border-radius: 14px;
+      padding: 25px;
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin: 18px auto;
+      width: 100%;
+      max-width: 760px;
+    }
+
+    th, td {
+      border: 1px solid #cfd6df;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background: #eef3fb;
+    }
+
+    .small {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .key-box {
+      display: inline-block;
+      padding: 4px 10px;
+      margin: 0 6px;
+      border-radius: 6px;
+      background: #e9eef7;
+      border: 1px solid #ccd7ea;
+      font-weight: bold;
+    }
+
+    .chart-wrapper {
+      width: 100%;
+      max-width: 900px;
+      margin: 22px auto;
+      background: #fff;
+      border: 1px solid #d9dee5;
+      border-radius: 12px;
+      padding: 14px;
+      box-sizing: border-box;
+    }
+
+    #weberChart {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #fff;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      justify-content: center;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line {
+      width: 22px;
+      height: 0;
+      border-top: 3px solid #000;
+    }
+
+    @media (max-width: 700px) {
+      #experiment-area {
+        height: 560px;
+      }
+
+      .line {
+        top: 34%;
+      }
+
+      .label {
+        top: 43%;
+        font-size: 14px;
+      }
+
+      .response-btn {
+        top: 56%;
+        min-width: 135px;
+        max-width: 150px;
+        font-size: 15px;
+        padding: 12px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>Demostración de la ley de Weber</h1>
+
+    <div id="instructions">
+      <h2>Instrucciones</h2>
+      <p>
+        En cada ensayo aparecerán dos líneas horizontales. Tu tarea es decidir
+        <strong>cuál de las dos es más larga</strong>.
+      </p>
+      <p>
+        Puedes responder con el teclado:
+        <span class="key-box">A</span> si la línea izquierda es más larga,
+        <span class="key-box">L</span> si la línea derecha es más larga.
+      </p>
+      <p>
+        O también puedes usar los botones debajo de las líneas.
+      </p>
+      <p>
+        La tarea tiene dos partes:
+      </p>
+      <p>
+        <strong>Fase 1:</strong> estimación rápida de tu umbral diferencial aproximado.<br>
+        <strong>Fase 2:</strong> demostración de que el cambio perceptible depende de una
+        <strong>proporción del estímulo base</strong>, no de una cantidad fija.
+      </p>
+      <p class="small">
+        Primero habrá 4 ensayos de práctica. Después comenzará la calibración y luego la demostración principal.
+      </p>
+      <button id="startBtn">Comenzar</button>
+    </div>
+
+    <div id="experiment-area" class="hidden"></div>
+    <div id="status"></div>
+
+    <div id="results" class="hidden"></div>
+  </div>
+
+  <script>
+    // ==========================
+    // CONFIGURACIÓN GENERAL
+    // ==========================
+    const CONFIG = {
+      fixationMs: 500,
+      feedbackMs: 600,
+      practiceTrials: 4,
+
+      // Fase 1: calibración
+      calibrationStandard: 200,
+      calibrationDeltas: [4, 8, 12, 16, 20, 24, 28, 32],
+      calibrationRepetitions: 3,
+
+      // Fase 2: demostración de Weber
+      demoStandards: [120, 200, 280],
+      demoMultipliers: [0.35, 1.0, 2],
+      demoRepetitions: 4,
+
+      // Visual
+      leftCenterX: 275,
+      rightCenterX: 825,
+      lineThickness: 6
+    };
+
+    // ==========================
+    // ESTADO GLOBAL
+    // ==========================
+    let experimentStarted = false;
+    let allTrials = [];
+    let currentTrialIndex = -1;
+    let currentTrial = null;
+    let trialStartTime = null;
+    let phase = "practice";
+    let kEstimated = null;
+    let results = [];
+    let awaitingResponse = false;
+
+    const instructionsDiv = document.getElementById("instructions");
+    const startBtn = document.getElementById("startBtn");
+    const experimentArea = document.getElementById("experiment-area");
+    const statusDiv = document.getElementById("status");
+    const resultsDiv = document.getElementById("results");
+
+    // ==========================
+    // UTILIDADES
+    // ==========================
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function wait(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function round(value, digits = 3) {
+      const factor = Math.pow(10, digits);
+      return Math.round(value * factor) / factor;
+    }
+
+    function clearExperimentArea() {
+      experimentArea.innerHTML = "";
+    }
+
+    function showFixation() {
+      clearExperimentArea();
+      const plus = document.createElement("div");
+      plus.className = "fixation";
+      plus.textContent = "+";
+      experimentArea.appendChild(plus);
+    }
+
+    function drawTrial(trial) {
+      clearExperimentArea();
+
+      const leftLine = document.createElement("div");
+      leftLine.className = "line";
+      leftLine.style.width = `${trial.leftLength}px`;
+      leftLine.style.left = `${CONFIG.leftCenterX - trial.leftLength / 2}px`;
+
+      const rightLine = document.createElement("div");
+      rightLine.className = "line";
+      rightLine.style.width = `${trial.rightLength}px`;
+      rightLine.style.left = `${CONFIG.rightCenterX - trial.rightLength / 2}px`;
+
+      const leftLabel = document.createElement("div");
+      leftLabel.className = "label";
+      leftLabel.style.left = `${CONFIG.leftCenterX}px`;
+      leftLabel.textContent = "A = izquierda";
+
+      const rightLabel = document.createElement("div");
+      rightLabel.className = "label";
+      rightLabel.style.left = `${CONFIG.rightCenterX}px`;
+      rightLabel.textContent = "L = derecha";
+
+      const leftButton = document.createElement("button");
+      leftButton.className = "response-btn";
+      leftButton.style.left = `${CONFIG.leftCenterX}px`;
+      leftButton.innerHTML = `Esta es más larga<small>(izquierda / tecla A)</small>`;
+      leftButton.addEventListener("click", () => handleResponse("a"));
+
+      const rightButton = document.createElement("button");
+      rightButton.className = "response-btn";
+      rightButton.style.left = `${CONFIG.rightCenterX}px`;
+      rightButton.innerHTML = `Esta es más larga<small>(derecha / tecla L)</small>`;
+      rightButton.addEventListener("click", () => handleResponse("l"));
+
+      experimentArea.appendChild(leftLine);
+      experimentArea.appendChild(rightLine);
+      experimentArea.appendChild(leftLabel);
+      experimentArea.appendChild(rightLabel);
+      experimentArea.appendChild(leftButton);
+      experimentArea.appendChild(rightButton);
+    }
+
+    function showStatus(message) {
+      statusDiv.textContent = message;
+    }
+
+    // ==========================
+    // GENERACIÓN DE ENSAYOS
+    // ==========================
+    function createPracticeTrials() {
+      const practice = [
+        { standard: 180, comparison: 240 },
+        { standard: 220, comparison: 170 },
+        { standard: 160, comparison: 210 },
+        { standard: 240, comparison: 180 }
+      ];
+
+      return practice.map((item, idx) => {
+        const longerSide = Math.random() < 0.5 ? "left" : "right";
+        let leftLength, rightLength;
+
+        if (longerSide === "left") {
+          leftLength = Math.max(item.standard, item.comparison);
+          rightLength = Math.min(item.standard, item.comparison);
+        } else {
+          rightLength = Math.max(item.standard, item.comparison);
+          leftLength = Math.min(item.standard, item.comparison);
+        }
+
+        return {
+          phase: "practice",
+          trialNumber: idx + 1,
+          standard: Math.min(item.standard, item.comparison),
+          comparison: Math.max(item.standard, item.comparison),
+          delta: Math.abs(item.comparison - item.standard),
+          ratio: round(Math.abs(item.comparison - item.standard) / Math.min(item.standard, item.comparison), 3),
+          leftLength,
+          rightLength,
+          correctAnswer: longerSide,
+          multiplier: null
+        };
+      });
+    }
+
+    function createCalibrationTrials() {
+      const trials = [];
+
+      CONFIG.calibrationDeltas.forEach(delta => {
+        for (let r = 0; r < CONFIG.calibrationRepetitions; r++) {
+          const longerSide = Math.random() < 0.5 ? "left" : "right";
+          const standard = CONFIG.calibrationStandard;
+          const comparison = standard + delta;
+
+          let leftLength, rightLength;
+          if (longerSide === "left") {
+            leftLength = comparison;
+            rightLength = standard;
+          } else {
+            leftLength = standard;
+            rightLength = comparison;
+          }
+
+          trials.push({
+            phase: "calibration",
+            standard,
+            comparison,
+            delta,
+            ratio: round(delta / standard, 3),
+            leftLength,
+            rightLength,
+            correctAnswer: longerSide,
+            multiplier: null
+          });
+        }
+      });
+
+      return shuffle(trials).map((t, i) => ({ ...t, trialNumber: i + 1 }));
+    }
+
+    function estimateKFromCalibration(calibrationResults) {
+      const grouped = {};
+
+      calibrationResults.forEach(trial => {
+        const key = trial.ratio;
+        if (!grouped[key]) {
+          grouped[key] = {
+            ratio: trial.ratio,
+            total: 0,
+            correct: 0
+          };
+        }
+        grouped[key].total += 1;
+        if (trial.isCorrect) grouped[key].correct += 1;
+      });
+
+      const summary = Object.values(grouped)
+        .map(g => ({
+          ratio: Number(g.ratio),
+          total: g.total,
+          correct: g.correct,
+          accuracy: g.correct / g.total
+        }))
+        .sort((a, b) => a.ratio - b.ratio);
+
+      let chosen = summary.find(x => x.accuracy >= 0.80);
+
+      if (!chosen) {
+        summary.sort((a, b) => {
+          if (b.accuracy !== a.accuracy) return b.accuracy - a.accuracy;
+          return a.ratio - b.ratio;
+        });
+        chosen = summary[0];
+      }
+
+      return {
+        k: chosen.ratio,
+        table: summary.sort((a, b) => a.ratio - b.ratio)
+      };
+    }
+
+    function createDemoTrials(k) {
+      const trials = [];
+
+      CONFIG.demoStandards.forEach(standard => {
+        CONFIG.demoMultipliers.forEach(multiplier => {
+          for (let r = 0; r < CONFIG.demoRepetitions; r++) {
+            let delta = Math.round(multiplier * k * standard);
+            if (delta < 1) delta = 1;
+
+            const comparison = standard + delta;
+            const longerSide = Math.random() < 0.5 ? "left" : "right";
+
+            let leftLength, rightLength;
+            if (longerSide === "left") {
+              leftLength = comparison;
+              rightLength = standard;
+            } else {
+              leftLength = standard;
+              rightLength = comparison;
+            }
+
+            trials.push({
+              phase: "demo",
+              standard,
+              comparison,
+              delta,
+              ratio: round(delta / standard, 3),
+              leftLength,
+              rightLength,
+              correctAnswer: longerSide,
+              multiplier
+            });
+          }
+        });
+      });
+
+      return shuffle(trials).map((t, i) => ({ ...t, trialNumber: i + 1 }));
+    }
+
+    // ==========================
+    // FLUJO DEL EXPERIMENTO
+    // ==========================
+    async function startExperiment() {
+      experimentStarted = true;
+      instructionsDiv.classList.add("hidden");
+      experimentArea.classList.remove("hidden");
+      resultsDiv.classList.add("hidden");
+      results = [];
+      currentTrialIndex = -1;
+      phase = "practice";
+      awaitingResponse = false;
+
+      const practiceTrials = createPracticeTrials();
+      const calibrationTrials = createCalibrationTrials();
+
+      allTrials = [
+        ...practiceTrials,
+        ...calibrationTrials
+      ];
+
+      await nextTrial();
+    }
+
+    async function nextTrial() {
+      currentTrialIndex++;
+
+      if (currentTrialIndex >= allTrials.length) {
+        if (phase !== "demo") {
+          const calibrationResults = results.filter(r => r.phase === "calibration");
+          const estimation = estimateKFromCalibration(calibrationResults);
+          kEstimated = estimation.k;
+
+          const demoTrials = createDemoTrials(kEstimated);
+          allTrials = [...demoTrials];
+          currentTrialIndex = -1;
+          phase = "demo";
+
+          showStatus(`Tu k aproximado fue ${round(kEstimated, 3)}. Ahora verás la demostración de Weber.`);
+          await wait(2000);
+          return nextTrial();
+        } else {
+          endExperiment();
+          return;
+        }
+      }
+
+      currentTrial = allTrials[currentTrialIndex];
+
+      let trialLabel = "";
+      if (currentTrial.phase === "practice") {
+        trialLabel = `Práctica ${currentTrial.trialNumber} de ${CONFIG.practiceTrials}`;
+      } else if (currentTrial.phase === "calibration") {
+        const totalCal = CONFIG.calibrationDeltas.length * CONFIG.calibrationRepetitions;
+        trialLabel = `Fase 1: calibración ${currentTrial.trialNumber} de ${totalCal}`;
+      } else {
+        const totalDemo = CONFIG.demoStandards.length * CONFIG.demoMultipliers.length * CONFIG.demoRepetitions;
+        trialLabel = `Fase 2: demostración ${currentTrial.trialNumber} de ${totalDemo}`;
+      }
+
+      showStatus(trialLabel);
+      showFixation();
+      awaitingResponse = false;
+      await wait(CONFIG.fixationMs);
+      drawTrial(currentTrial);
+      trialStartTime = performance.now();
+      awaitingResponse = true;
+    }
+
+    function handleResponse(keyPressed) {
+      if (!experimentStarted || !currentTrial || trialStartTime === null || !awaitingResponse) return;
+      if (keyPressed !== "a" && keyPressed !== "l") return;
+
+      awaitingResponse = false;
+
+      const rt = performance.now() - trialStartTime;
+      const response = keyPressed === "a" ? "left" : "right";
+      const isCorrect = response === currentTrial.correctAnswer;
+
+      results.push({
+        phase: currentTrial.phase,
+        trialNumber: currentTrial.trialNumber,
+        standard: currentTrial.standard,
+        comparison: currentTrial.comparison,
+        delta: currentTrial.delta,
+        ratio: currentTrial.ratio,
+        multiplier: currentTrial.multiplier,
+        leftLength: currentTrial.leftLength,
+        rightLength: currentTrial.rightLength,
+        correctAnswer: currentTrial.correctAnswer,
+        response,
+        isCorrect,
+        rt: Math.round(rt)
+      });
+
+      trialStartTime = null;
+
+      if (currentTrial.phase === "practice") {
+        showStatus(isCorrect ? "Correcto" : "Incorrecto");
+      } else {
+        showStatus("");
+      }
+
+      setTimeout(nextTrial, currentTrial.phase === "practice" ? CONFIG.feedbackMs : 250);
+    }
+
+    // ==========================
+    // RESÚMENES Y GRÁFICA
+    // ==========================
+    function summarizeDemoResults(demoResults) {
+      const byStandardMultiplier = {};
+
+      demoResults.forEach(r => {
+        const key = `${r.standard}_${r.multiplier}`;
+        if (!byStandardMultiplier[key]) {
+          byStandardMultiplier[key] = {
+            standard: r.standard,
+            multiplier: r.multiplier,
+            ratio: r.ratio,
+            delta: r.delta,
+            total: 0,
+            correct: 0
+          };
+        }
+        byStandardMultiplier[key].total += 1;
+        if (r.isCorrect) byStandardMultiplier[key].correct += 1;
+      });
+
+      const rows = Object.values(byStandardMultiplier)
+        .map(x => ({
+          ...x,
+          accuracyPct: (x.correct / x.total) * 100
+        }))
+        .sort((a, b) => {
+          if (a.standard !== b.standard) return a.standard - b.standard;
+          return a.ratio - b.ratio;
+        });
+
+      const ratios = [...new Set(rows.map(r => r.ratio))].sort((a, b) => a - b);
+      const standards = [...new Set(rows.map(r => r.standard))].sort((a, b) => a - b);
+
+      const averageSeries = ratios.map(ratio => {
+        const subset = rows.filter(r => r.ratio === ratio);
+        const avg = subset.reduce((acc, r) => acc + r.accuracyPct, 0) / subset.length;
+        return {
+          ratio,
+          accuracyPct: avg
+        };
+      });
+
+      return { rows, ratios, standards, averageSeries };
+    }
+
+    function createLineChartSVG(summary) {
+      const width = 860;
+      const height = 460;
+      const margin = { top: 30, right: 30, bottom: 60, left: 70 };
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+
+      const xValues = summary.ratios;
+      const yMin = 0;
+      const yMax = 100;
+
+      const colorMap = {
+        120: "#2563eb",
+        200: "#16a34a",
+        280: "#dc2626",
+        average: "#111111"
+      };
+
+      function xScale(x) {
+        if (xValues.length === 1) return margin.left + plotWidth / 2;
+        const minX = Math.min(...xValues);
+        const maxX = Math.max(...xValues);
+        return margin.left + ((x - minX) / (maxX - minX)) * plotWidth;
+      }
+
+      function yScale(y) {
+        return margin.top + plotHeight - ((y - yMin) / (yMax - yMin)) * plotHeight;
+      }
+
+      let svg = `
+        <svg id="weberChart" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" aria-label="Gráfica de desempeño en la fase 2">
+          <rect x="0" y="0" width="${width}" height="${height}" fill="white"/>
+      `;
+
+      // Grid horizontal
+      for (let y = 0; y <= 100; y += 20) {
+        const yy = yScale(y);
+        svg += `<line x1="${margin.left}" y1="${yy}" x2="${width - margin.right}" y2="${yy}" stroke="#e5e7eb" stroke-width="1"/>`;
+        svg += `<text x="${margin.left - 10}" y="${yy + 4}" text-anchor="end" font-size="12" fill="#555">${y}</text>`;
+      }
+
+      // Eje X
+      svg += `<line x1="${margin.left}" y1="${height - margin.bottom}" x2="${width - margin.right}" y2="${height - margin.bottom}" stroke="#333" stroke-width="1.5"/>`;
+      // Eje Y
+      svg += `<line x1="${margin.left}" y1="${margin.top}" x2="${margin.left}" y2="${height - margin.bottom}" stroke="#333" stroke-width="1.5"/>`;
+
+      // Ticks eje X
+      xValues.forEach(x => {
+        const xx = xScale(x);
+        svg += `<line x1="${xx}" y1="${height - margin.bottom}" x2="${xx}" y2="${height - margin.bottom + 6}" stroke="#333" stroke-width="1"/>`;
+        svg += `<text x="${xx}" y="${height - margin.bottom + 22}" text-anchor="middle" font-size="12" fill="#555">${Number(x).toFixed(3)}</text>`;
+      });
+
+      // Etiquetas de ejes
+      svg += `<text x="${width / 2}" y="${height - 15}" text-anchor="middle" font-size="14" fill="#333">Proporción observada (ΔI / I)</text>`;
+      svg += `<text x="18" y="${height / 2}" text-anchor="middle" font-size="14" fill="#333" transform="rotate(-90 18 ${height / 2})">Porcentaje de aciertos</text>`;
+
+      // Series por estándar
+      summary.standards.forEach(standard => {
+        const points = summary.rows
+          .filter(r => r.standard === standard)
+          .sort((a, b) => a.ratio - b.ratio);
+
+        const pathD = points.map((p, i) => {
+          const x = xScale(p.ratio);
+          const y = yScale(p.accuracyPct);
+          return `${i === 0 ? "M" : "L"} ${x} ${y}`;
+        }).join(" ");
+
+        svg += `<path d="${pathD}" fill="none" stroke="${colorMap[standard]}" stroke-width="3"/>`;
+
+        points.forEach(p => {
+          const x = xScale(p.ratio);
+          const y = yScale(p.accuracyPct);
+          svg += `<circle cx="${x}" cy="${y}" r="4.5" fill="${colorMap[standard]}"/>`;
+        });
+      });
+
+      // Línea promedio
+      const avgPathD = summary.averageSeries.map((p, i) => {
+        const x = xScale(p.ratio);
+        const y = yScale(p.accuracyPct);
+        return `${i === 0 ? "M" : "L"} ${x} ${y}`;
+      }).join(" ");
+
+      svg += `<path d="${avgPathD}" fill="none" stroke="${colorMap.average}" stroke-width="3.5" stroke-dasharray="8 6"/>`;
+
+      summary.averageSeries.forEach(p => {
+        const x = xScale(p.ratio);
+        const y = yScale(p.accuracyPct);
+        svg += `<circle cx="${x}" cy="${y}" r="4.5" fill="${colorMap.average}"/>`;
+      });
+
+      svg += `</svg>`;
+
+      return svg;
+    }
+
+    function createLegendHTML() {
+      return `
+        <div class="legend">
+          <div class="legend-item"><span class="legend-line" style="border-color:#2563eb;"></span><span>Estándar 120</span></div>
+          <div class="legend-item"><span class="legend-line" style="border-color:#16a34a;"></span><span>Estándar 200</span></div>
+          <div class="legend-item"><span class="legend-line" style="border-color:#dc2626;"></span><span>Estándar 280</span></div>
+          <div class="legend-item"><span class="legend-line" style="border-color:#111; border-top-style:dashed;"></span><span>Promedio</span></div>
+        </div>
+      `;
+    }
+
+    // ==========================
+    // RESULTADOS
+    // ==========================
+    function endExperiment() {
+      experimentStarted = false;
+      experimentArea.classList.add("hidden");
+      statusDiv.textContent = "";
+
+      const calibrationResults = results.filter(r => r.phase === "calibration");
+      const demoResults = results.filter(r => r.phase === "demo");
+      const estimation = estimateKFromCalibration(calibrationResults);
+      const demoSummary = summarizeDemoResults(demoResults);
+
+      let html = `
+        <h2>Resultados</h2>
+        <p><strong>k estimado:</strong> ${round(estimation.k, 3)}</p>
+        <p>
+          Esto significa que, en esta demostración, tu discriminación empezó a ser relativamente consistente
+          cuando el cambio en la longitud fue de aproximadamente
+          <strong>${round(estimation.k * 100, 1)}%</strong> de la longitud base.
+        </p>
+      `;
+
+      html += `
+        <h3>Fase 1: calibración</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>ΔI / I</th>
+              <th>Ensayos</th>
+              <th>Aciertos</th>
+              <th>Precisión</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      estimation.table.forEach(row => {
+        html += `
+          <tr>
+            <td>${round(row.ratio, 3)}</td>
+            <td>${row.total}</td>
+            <td>${row.correct}</td>
+            <td>${round(row.accuracy * 100, 1)}%</td>
+          </tr>
+        `;
+      });
+
+      html += `</tbody></table>`;
+
+      html += `
+        <h3>Fase 2: demostración de Weber</h3>
+        <p>
+          Aquí se usaron tres longitudes base distintas. El cambio no fue una cantidad fija de pixeles,
+          sino una proporción de cada estímulo base:
+          <strong>0.35kI</strong>, <strong>kI</strong> y <strong>2.0kI</strong>.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Estándar (I)</th>
+              <th>Condición</th>
+              <th>ΔI</th>
+              <th>ΔI / I</th>
+              <th>Aciertos</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      demoSummary.rows.forEach(row => {
+        html += `
+          <tr>
+            <td>${row.standard}</td>
+            <td>${row.multiplier}kI</td>
+            <td>${row.delta}</td>
+            <td>${round(row.ratio, 3)}</td>
+            <td>${row.correct}/${row.total} (${round(row.accuracyPct, 1)}%)</td>
+          </tr>
+        `;
+      });
+
+      html += `</tbody></table>`;
+
+      html += `
+        <h3>Gráfica de desempeño</h3>
+        <p>
+          La gráfica muestra el porcentaje de aciertos en función de la
+          <strong>proporción observada ΔI / I</strong>. Se incluye una línea para cada estándar
+          y una línea promedio de las tres comparaciones.
+        </p>
+        <div class="chart-wrapper">
+          ${createLineChartSVG(demoSummary)}
+          ${createLegendHTML()}
+        </div>
+      `;
+
+      const meanRT = results.length
+        ? round(results.reduce((acc, r) => acc + r.rt, 0) / results.length, 1)
+        : null;
+
+      html += `
+        <p>
+          La idea central es que el cambio perceptible no se expresa mejor como una cantidad fija,
+          por ejemplo “10 pixeles”, sino como una <strong>proporción del estímulo base</strong>.
+          Por eso, si el estándar cambia, el cambio necesario para percibir la diferencia también cambia.
+        </p>
+        <p>
+          <strong>Tiempo de respuesta promedio:</strong> ${meanRT} ms
+        </p>
+      `;
+
+      html += `
+        <button id="downloadBtn">Descargar datos CSV</button>
+        <button id="restartBtn">Volver a empezar</button>
+      `;
+
+      resultsDiv.innerHTML = html;
+      resultsDiv.classList.remove("hidden");
+
+      document.getElementById("downloadBtn").addEventListener("click", downloadCSV);
+      document.getElementById("restartBtn").addEventListener("click", resetExperiment);
+    }
+
+    function resetExperiment() {
+      results = [];
+      allTrials = [];
+      currentTrialIndex = -1;
+      currentTrial = null;
+      trialStartTime = null;
+      phase = "practice";
+      kEstimated = null;
+      awaitingResponse = false;
+
+      resultsDiv.classList.add("hidden");
+      instructionsDiv.classList.remove("hidden");
+      statusDiv.textContent = "";
+    }
+
+    function downloadCSV() {
+      const headers = [
+        "phase",
+        "trialNumber",
+        "standard",
+        "comparison",
+        "delta",
+        "ratio",
+        "multiplier",
+        "leftLength",
+        "rightLength",
+        "correctAnswer",
+        "response",
+        "isCorrect",
+        "rt"
+      ];
+
+      const rows = results.map(r => [
+        r.phase,
+        r.trialNumber,
+        r.standard,
+        r.comparison,
+        r.delta,
+        r.ratio,
+        r.multiplier === null ? "" : r.multiplier,
+        r.leftLength,
+        r.rightLength,
+        r.correctAnswer,
+        r.response,
+        r.isCorrect,
+        r.rt
+      ]);
+
+      const csvContent = [
+        headers.join(","),
+        ...rows.map(row => row.join(","))
+      ].join("\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "datos_weber_demo.csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    // ==========================
+    // EVENTOS
+    // ==========================
+    startBtn.addEventListener("click", startExperiment);
+
+    document.addEventListener("keydown", (event) => {
+      const key = event.key.toLowerCase();
+      handleResponse(key);
+    });
+  </script>
+</body>
+</html>
