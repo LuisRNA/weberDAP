@@ -17,6 +17,7 @@
       max-width: 1100px;
       margin: 0 auto;
       padding: 24px 16px 40px 16px;
+      box-sizing: border-box;
     }
 
     h1, h2, h3 {
@@ -51,47 +52,78 @@
 
     #experiment-area {
       margin-top: 26px;
-      position: relative;
       width: 100%;
-      height: 520px;
+      min-height: 430px;
       border: 1px solid #d9dee5;
       border-radius: 14px;
       background: white;
       overflow: hidden;
+      box-sizing: border-box;
+      padding: 18px 12px 24px 12px;
+    }
+
+    .fixation-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
     }
 
     .fixation {
-      position: absolute;
-      top: 42%;
-      left: 50%;
-      transform: translate(-50%, -50%);
       font-size: 42px;
       font-weight: bold;
     }
 
+    .trial-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+      justify-items: center;
+      width: 100%;
+      box-sizing: border-box;
+      padding-top: 12px;
+    }
+
+    .stimulus-panel {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      box-sizing: border-box;
+    }
+
+    .line-stage {
+      width: 100%;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-sizing: border-box;
+      padding: 0 8px;
+    }
+
     .line {
-      position: absolute;
       height: 6px;
       background: #111;
-      top: 40%;
-      transform: translateY(-50%);
       border-radius: 3px;
+      max-width: 100%;
+      flex: 0 0 auto;
     }
 
     .label {
-      position: absolute;
-      top: 49%;
-      transform: translateX(-50%);
+      margin-top: 6px;
       font-size: 16px;
       color: #555;
     }
 
     .response-btn {
-      position: absolute;
-      top: 62%;
-      transform: translateX(-50%);
-      min-width: 160px;
-      max-width: 190px;
+      margin-top: 18px;
+      min-width: 170px;
+      max-width: 220px;
       padding: 14px 16px;
       line-height: 1.25;
       font-size: 16px;
@@ -212,24 +244,38 @@
 
     @media (max-width: 700px) {
       #experiment-area {
-        height: 560px;
+        min-height: 520px;
+        padding: 14px 8px 20px 8px;
       }
 
-      .line {
-        top: 34%;
+      .trial-layout {
+        gap: 8px;
+      }
+
+      .stimulus-panel {
+        max-width: none;
+      }
+
+      .line-stage {
+        height: 100px;
+        padding: 0 4px;
       }
 
       .label {
-        top: 43%;
         font-size: 14px;
+        margin-top: 4px;
       }
 
       .response-btn {
-        top: 56%;
-        min-width: 135px;
-        max-width: 150px;
-        font-size: 15px;
-        padding: 12px 10px;
+        min-width: 120px;
+        max-width: 140px;
+        font-size: 14px;
+        padding: 12px 8px;
+        margin-top: 14px;
+      }
+
+      .response-btn small {
+        font-size: 11px;
       }
     }
   </style>
@@ -282,19 +328,14 @@
       practiceTrials: 4,
 
       // Fase 1: calibración
-      calibrationStandard: 200,
-      calibrationDeltas: [4, 8, 12, 16, 20, 24, 28, 32],
+      calibrationStandard: 160,
+      calibrationDeltas: [4, 8, 12, 16, 20, 24, 28],
       calibrationRepetitions: 3,
 
       // Fase 2: demostración de Weber
-      demoStandards: [120, 200, 280],
-      demoMultipliers: [0.35, 1.0, 2],
-      demoRepetitions: 4,
-
-      // Visual
-      leftCenterX: 275,
-      rightCenterX: 825,
-      lineThickness: 6
+      demoStandards: [100, 160, 220],
+      demoMultipliers: [0.35, 1.0, 2.0],
+      demoRepetitions: 4
     };
 
     // ==========================
@@ -343,53 +384,76 @@
 
     function showFixation() {
       clearExperimentArea();
+      const wrap = document.createElement("div");
+      wrap.className = "fixation-wrap";
+
       const plus = document.createElement("div");
       plus.className = "fixation";
       plus.textContent = "+";
-      experimentArea.appendChild(plus);
+
+      wrap.appendChild(plus);
+      experimentArea.appendChild(wrap);
     }
 
     function drawTrial(trial) {
       clearExperimentArea();
 
+      const layout = document.createElement("div");
+      layout.className = "trial-layout";
+
+      const leftPanel = document.createElement("div");
+      leftPanel.className = "stimulus-panel";
+
+      const rightPanel = document.createElement("div");
+      rightPanel.className = "stimulus-panel";
+
+      const leftStage = document.createElement("div");
+      leftStage.className = "line-stage";
+
+      const rightStage = document.createElement("div");
+      rightStage.className = "line-stage";
+
       const leftLine = document.createElement("div");
       leftLine.className = "line";
       leftLine.style.width = `${trial.leftLength}px`;
-      leftLine.style.left = `${CONFIG.leftCenterX - trial.leftLength / 2}px`;
 
       const rightLine = document.createElement("div");
       rightLine.className = "line";
       rightLine.style.width = `${trial.rightLength}px`;
-      rightLine.style.left = `${CONFIG.rightCenterX - trial.rightLength / 2}px`;
+
+      leftStage.appendChild(leftLine);
+      rightStage.appendChild(rightLine);
 
       const leftLabel = document.createElement("div");
       leftLabel.className = "label";
-      leftLabel.style.left = `${CONFIG.leftCenterX}px`;
       leftLabel.textContent = "A = izquierda";
 
       const rightLabel = document.createElement("div");
       rightLabel.className = "label";
-      rightLabel.style.left = `${CONFIG.rightCenterX}px`;
       rightLabel.textContent = "L = derecha";
 
       const leftButton = document.createElement("button");
       leftButton.className = "response-btn";
-      leftButton.style.left = `${CONFIG.leftCenterX}px`;
       leftButton.innerHTML = `Esta es más larga<small>(izquierda / tecla A)</small>`;
       leftButton.addEventListener("click", () => handleResponse("a"));
 
       const rightButton = document.createElement("button");
       rightButton.className = "response-btn";
-      rightButton.style.left = `${CONFIG.rightCenterX}px`;
       rightButton.innerHTML = `Esta es más larga<small>(derecha / tecla L)</small>`;
       rightButton.addEventListener("click", () => handleResponse("l"));
 
-      experimentArea.appendChild(leftLine);
-      experimentArea.appendChild(rightLine);
-      experimentArea.appendChild(leftLabel);
-      experimentArea.appendChild(rightLabel);
-      experimentArea.appendChild(leftButton);
-      experimentArea.appendChild(rightButton);
+      leftPanel.appendChild(leftStage);
+      leftPanel.appendChild(leftLabel);
+      leftPanel.appendChild(leftButton);
+
+      rightPanel.appendChild(rightStage);
+      rightPanel.appendChild(rightLabel);
+      rightPanel.appendChild(rightButton);
+
+      layout.appendChild(leftPanel);
+      layout.appendChild(rightPanel);
+
+      experimentArea.appendChild(layout);
     }
 
     function showStatus(message) {
@@ -401,31 +465,33 @@
     // ==========================
     function createPracticeTrials() {
       const practice = [
-        { standard: 180, comparison: 240 },
-        { standard: 220, comparison: 170 },
-        { standard: 160, comparison: 210 },
-        { standard: 240, comparison: 180 }
+        { standard: 120, comparison: 180 },
+        { standard: 170, comparison: 110 },
+        { standard: 100, comparison: 155 },
+        { standard: 200, comparison: 135 }
       ];
 
       return practice.map((item, idx) => {
+        const larger = Math.max(item.standard, item.comparison);
+        const smaller = Math.min(item.standard, item.comparison);
         const longerSide = Math.random() < 0.5 ? "left" : "right";
-        let leftLength, rightLength;
 
+        let leftLength, rightLength;
         if (longerSide === "left") {
-          leftLength = Math.max(item.standard, item.comparison);
-          rightLength = Math.min(item.standard, item.comparison);
+          leftLength = larger;
+          rightLength = smaller;
         } else {
-          rightLength = Math.max(item.standard, item.comparison);
-          leftLength = Math.min(item.standard, item.comparison);
+          leftLength = smaller;
+          rightLength = larger;
         }
 
         return {
           phase: "practice",
           trialNumber: idx + 1,
-          standard: Math.min(item.standard, item.comparison),
-          comparison: Math.max(item.standard, item.comparison),
-          delta: Math.abs(item.comparison - item.standard),
-          ratio: round(Math.abs(item.comparison - item.standard) / Math.min(item.standard, item.comparison), 3),
+          standard: smaller,
+          comparison: larger,
+          delta: Math.abs(larger - smaller),
+          ratio: round(Math.abs(larger - smaller) / smaller, 3),
           leftLength,
           rightLength,
           correctAnswer: longerSide,
@@ -714,9 +780,9 @@
       const yMax = 100;
 
       const colorMap = {
-        120: "#2563eb",
-        200: "#16a34a",
-        280: "#dc2626",
+        100: "#2563eb",
+        160: "#16a34a",
+        220: "#dc2626",
         average: "#111111"
       };
 
@@ -724,6 +790,7 @@
         if (xValues.length === 1) return margin.left + plotWidth / 2;
         const minX = Math.min(...xValues);
         const maxX = Math.max(...xValues);
+        if (maxX === minX) return margin.left + plotWidth / 2;
         return margin.left + ((x - minX) / (maxX - minX)) * plotWidth;
       }
 
@@ -736,30 +803,24 @@
           <rect x="0" y="0" width="${width}" height="${height}" fill="white"/>
       `;
 
-      // Grid horizontal
       for (let y = 0; y <= 100; y += 20) {
         const yy = yScale(y);
         svg += `<line x1="${margin.left}" y1="${yy}" x2="${width - margin.right}" y2="${yy}" stroke="#e5e7eb" stroke-width="1"/>`;
         svg += `<text x="${margin.left - 10}" y="${yy + 4}" text-anchor="end" font-size="12" fill="#555">${y}</text>`;
       }
 
-      // Eje X
       svg += `<line x1="${margin.left}" y1="${height - margin.bottom}" x2="${width - margin.right}" y2="${height - margin.bottom}" stroke="#333" stroke-width="1.5"/>`;
-      // Eje Y
       svg += `<line x1="${margin.left}" y1="${margin.top}" x2="${margin.left}" y2="${height - margin.bottom}" stroke="#333" stroke-width="1.5"/>`;
 
-      // Ticks eje X
       xValues.forEach(x => {
         const xx = xScale(x);
         svg += `<line x1="${xx}" y1="${height - margin.bottom}" x2="${xx}" y2="${height - margin.bottom + 6}" stroke="#333" stroke-width="1"/>`;
         svg += `<text x="${xx}" y="${height - margin.bottom + 22}" text-anchor="middle" font-size="12" fill="#555">${Number(x).toFixed(3)}</text>`;
       });
 
-      // Etiquetas de ejes
       svg += `<text x="${width / 2}" y="${height - 15}" text-anchor="middle" font-size="14" fill="#333">Proporción observada (ΔI / I)</text>`;
       svg += `<text x="18" y="${height / 2}" text-anchor="middle" font-size="14" fill="#333" transform="rotate(-90 18 ${height / 2})">Porcentaje de aciertos</text>`;
 
-      // Series por estándar
       summary.standards.forEach(standard => {
         const points = summary.rows
           .filter(r => r.standard === standard)
@@ -780,7 +841,6 @@
         });
       });
 
-      // Línea promedio
       const avgPathD = summary.averageSeries.map((p, i) => {
         const x = xScale(p.ratio);
         const y = yScale(p.accuracyPct);
@@ -803,9 +863,9 @@
     function createLegendHTML() {
       return `
         <div class="legend">
-          <div class="legend-item"><span class="legend-line" style="border-color:#2563eb;"></span><span>Estándar 120</span></div>
-          <div class="legend-item"><span class="legend-line" style="border-color:#16a34a;"></span><span>Estándar 200</span></div>
-          <div class="legend-item"><span class="legend-line" style="border-color:#dc2626;"></span><span>Estándar 280</span></div>
+          <div class="legend-item"><span class="legend-line" style="border-color:#2563eb;"></span><span>Estándar 100</span></div>
+          <div class="legend-item"><span class="legend-line" style="border-color:#16a34a;"></span><span>Estándar 160</span></div>
+          <div class="legend-item"><span class="legend-line" style="border-color:#dc2626;"></span><span>Estándar 220</span></div>
           <div class="legend-item"><span class="legend-line" style="border-color:#111; border-top-style:dashed;"></span><span>Promedio</span></div>
         </div>
       `;
